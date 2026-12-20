@@ -1,0 +1,36 @@
+name: performance
+
+on:
+  pull_request: # smoke on every PR: catches broken scripts and gross regressions
+  schedule:
+    - cron: "0 2 * * 1-5" # nightly load test on weekdays
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Scenario to run
+        type: choice
+        options: [smoke, load, stress, spike]
+        default: load
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SCENARIO: ${{ github.event_name == 'pull_request' && 'smoke' || inputs.scenario || 'load' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: grafana/setup-k6-action@v1
+      - name: Run ${{ env.SCENARIO }} against the demo app
+        run: ./scripts/run-local.sh "$SCENARIO"
+      - name: Publish summary
+        if: ${{ !cancelled() }}
+        run: cat "results/$SCENARIO.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: k6-${{ env.SCENARIO }}-results
+          path: results/
+          retention-days: 30
