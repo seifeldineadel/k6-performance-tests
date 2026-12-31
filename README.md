@@ -58,4 +58,4 @@ Against a real environment: `k6 run -e BASE_URL=https://staging.example.com scen
 - Results go to the job summary and are kept as artifacts for 30 days.
 
 ---
-Built by Seif Adel, QA Automation Engineer. See also: [Playwright framework](../playwright-ts-qa-framework), [Pact contract tests](../pact-contract-tests) and [Go API tests](../go-api-tests).
+Built by Seif Adel, QA Automation Engineer. See also: [Playwright framework](https://github.com/seifeldineadel/playwright-ts-qa-framework), [Pact contract tests](https://github.com/seifeldineadel/pact-contract-tests) and [Go API tests](https://github.com/seifeldineadel/go-api-tests).
